@@ -1,0 +1,70 @@
+/* Estilos generales para el cuerpo de la página */
+body {
+    font-family: 'Georgia', serif;
+    background-color: #f4f1ea;
+    color: #3e3e3e;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Contenedor de configuración */
+.settings-container {
+    background-color: #ffffff;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 400px;
+}
+
+/* Estilos para los inputs */
+input[type="password"],
+input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 16px;
+}
+
+/* Estilos para el botón de guardar cambios */
+button {
+    width: 100%;
+    padding: 10px;
+    background-color: #8b7355;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #6b5a46;
+}
+
+/* Estilos para el título */
+h1 {
+    color: #5a4a3a;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+h2 {
+    color: #5a4a3a;
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+
+/* Estilos para el checkbox */
+label {
+    display: block;
+    margin: 10px 0;
+    font-size: 16px;
+}

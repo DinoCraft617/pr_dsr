@@ -1,0 +1,163 @@
+body {
+    font-family: 'Georgia', serif;
+    background-color: #f4f1ea;
+    color: #3e3e3e;
+    margin: 0;
+    padding: 0;
+    min-height: 200vh; /* Altura suficiente para permitir scroll */
+}
+
+.catalogo-container {
+    background-color: #ffffff;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    width: 90%;
+    max-width: 800px;
+    text-align: center;
+    margin: 20px auto;
+}
+
+h1 {
+    color: #5a4a3a;
+    margin-bottom: 20px;
+}
+
+#toggleCarrusel {
+    background-color: #8b7355;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+#toggleCarrusel:hover {
+    background-color: #6b5a46;
+}
+
+.carrusel-container {
+    display: none;
+    margin-top: 20px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.carrusel {
+    display: flex;
+    transition: transform 0.5s ease;
+    width: 100%;
+}
+
+.carrusel-item {
+    flex: 0 0 100%;
+    transition: transform 0.5s ease;
+    width: 100%;
+}
+
+.carrusel-item img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+}
+
+.carrusel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: rgba(0, 0, 0, 0.5);
+    color: white;
+    border: none;
+    padding: 10px;
+    cursor: pointer;
+    font-size: 18px;
+    border-radius: 50%;
+    transition: background-color 0.3s ease;
+}
+
+.carrusel-btn:hover {
+    background-color: rgba(0, 0, 0, 0.8);
+}
+
+.prev-btn {
+    left: 10px;
+}
+
+.next-btn {
+    right: 10px;
+}
+
+/* Estilos para la sección que cambia de color */
+#scrollSection {
+    padding: 40px 20px;
+    background-color: #8b7355; /* Color original */
+    color: white;
+    text-align: center;
+    transition: background-color 0.5s ease;
+}
+
+#scrollSection h2 {
+    margin-bottom: 20px;
+}
+
+#scrollSection .content {
+    max-width: 800px;
+    margin: 0 auto;
+    text-align: left;
+}
+
+/* Estilos para el contenedor de configuración */
+.settings-container {
+    background-color: #ffffff;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    width: 90%;
+    max-width: 600px;
+    margin: 20px auto;
+    text-align: center;
+}
+
+.settings-container h1 {
+    color: #5a4a3a;
+    margin-bottom: 20px;
+}
+
+.settings-container form {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.settings-container input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 16px;
+}
+
+.settings-container button {
+    background-color: #8b7355;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.settings-container button:hover {
+    background-color: #6b5a46;
+}
+
+.settings-container label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 16px;
+}

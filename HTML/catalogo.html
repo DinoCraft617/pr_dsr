@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Libros</title>
+    <link rel="stylesheet" href="/CSS/catalogo.css">
+</head>
+
+<body>
+    <div class="catalogo-container">
+        <h1>Catálogo de Libros</h1>
+        <button id="toggleCarrusel">Mostrar Carrusel</button>
+
+        <!-- Botón para redirigir a settings.html -->
+        <button id="settingsButton" class="styled-button">Configuración</button>
+
+        <div class="carrusel-container" id="carruselContainer">
+            <div class="carrusel">
+                <div class="carrusel-item">
+                    <img src="https://planetalibro.net/biblioteca/s/u/suzanne/suzanne-collins-los-juegos-del-hambre/suzanne-collins-los-juegos-del-hambre.webp" alt="Juegos del Hambre">
+                </div>
+                <div class="carrusel-item">
+                    <img src="/CSS/harry.jpg" alt="Harry Potter y la Piedra Filosofal">
+                </div>
+                <div class="carrusel-item">
+                    <img src="https://grupoalmuzara.com/libro/9788411310512_portada.jpg" alt="La Vuelta al Mundo en 80 Días">
+                </div>
+            </div>
+            <!-- Botones de navegación -->
+            <button class="carrusel-btn prev-btn">&#10094;</button>
+            <button class="carrusel-btn next-btn">&#10095;</button>
+        </div>
+    </div>
+
+    <!-- Sección que cambia de color al hacer scroll -->
+    <section id="scrollSection">
+        <h2>Descubre un mundo de historias</h2>
+        <p>Sumérgete en nuestro catálogo y encuentra tu próxima gran aventura.</p>
+        <div class="content">
+            <p>¿Te gustan las emociones fuertes? Explora nuestra colección de <strong>suspenso y thriller</strong>.</p>
+            <p>¿Prefieres viajar a mundos mágicos? Déjate llevar por nuestra selección de <strong>fantasía y ciencia ficción</strong>.</p>
+            <p>¿Buscas aprender algo nuevo? Descubre nuestros libros de <strong>no ficción y autoayuda</strong>.</p>
+            <p>Desliza hacia abajo para explorar nuestras recomendaciones y encontrar el libro perfecto para ti.</p>
+        </div>
+    </section>
+
+    <!-- Llamar al archivo JS externo -->
+    <script src="/JS/catalogo.js"></script>
+</body>
+
+</html>

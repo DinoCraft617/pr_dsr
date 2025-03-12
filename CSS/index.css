@@ -1,0 +1,70 @@
+/* Estilos generales para el cuerpo de la página */
+body {
+    font-family: 'Georgia', serif;
+    background-color: #f4f1ea; /* Un color cálido que recuerda a las páginas de los libros */
+    color: #3e3e3e;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Contenedor del formulario de registro */
+.login-container {
+    background-color: #ffffff;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 400px;
+}
+
+/* Estilos para los inputs */
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 16px;
+}
+
+/* Estilos para el botón de registro */
+button {
+    width: 100%;
+    padding: 10px;
+    background-color: #8b7355; 
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+/* Cambio de color al pasar el mouse sobre el botón */
+button:hover {
+    background-color: #6b5a46; 
+}
+
+/* Estilos para el enlace de "Atrás" */
+a {
+    color: #8b7355;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* Estilos para el título del formulario */
+h2 {
+    color: #5a4a3a;
+    text-align: center;
+    margin-bottom: 20px;
+}
