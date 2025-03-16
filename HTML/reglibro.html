@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Libros</title>
+    <link rel="stylesheet" href="reglibro.css">
+</head>
+<body>
+    <div class="form-container">
+        <h2>Registro de Libros</h2>
+        <form id="registroLibroForm">
+            <label for="nombre">Nombre del Libro:</label>
+            <input type="text" id="nombre" name="nombre" required>
+
+            <label for="autor">Autor:</label>
+            <input type="text" id="autor" name="autor" required>
+
+            <label for="genero">Género:</label>
+            <select id="genero" name="genero" required>
+                <option value="Novela">Novela</option>
+                <option value="Ciencia Ficción">Ciencia Ficción</option>
+                <option value="Fantasía">Fantasía</option>
+                <option value="Misterio">Misterio</option>
+                <option value="Terror">Terror</option>
+                <option value="Romance">Romance</option>
+                <option value="Histórico">Histórico</option>
+                <option value="Biografía">Biografía</option>
+                <option value="Poesía">Poesía</option>
+                <option value="Ensayo">Ensayo</option>
+            </select>
+
+            <label for="descripcion">Descripción:</label>
+            <textarea id="descripcion" name="descripcion" rows="4" required></textarea>
+
+            <label for="estado">Estado:</label>
+            <select id="estado" name="estado" required>
+                <option value="Disponible">Disponible</option>
+                <option value="No_Disponible">No Disponible</option>
+            </select>
+
+            <label for="imagen">Imagen del Libro:</label>
+            <input type="file" id="imagen" name="imagen" accept="image/*" required>
+
+            <button type="submit">Registrar Libro</button>
+        </form>
+        <div id="mensaje"></div>
+    </div>
+
+    <script src="reglibro.js"></script>
+</body>
+</html>
