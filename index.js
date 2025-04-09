@@ -835,10 +835,6 @@ app.get('/obtenerLibrosPorGenero', async (req, res) => {
   }
 });
 
-
-// ======================
-// Manejo de Errores Global
-// ======================
 app.use((err, req, res, next) => {
   console.error('Error no manejado:', err);
   res.status(500).json({
