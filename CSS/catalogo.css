@@ -8,11 +8,17 @@
     --color-secondary-dark: #3a5a80;
     --color-success: #28a745;
     --color-success-dark: #218838;
+    --color-danger: #dc3545;
+    --color-danger-dark: #c82333;
     --color-text: #3e3e3e;
     --color-bg: #f4f1ea;
     --color-white: #ffffff;
+    --color-gray: #e0e0e0;
+    --color-gray-dark: #555;
     --shadow-sm: 0 4px 8px rgba(0, 0, 0, 0.1);
     --shadow-md: 0 6px 12px rgba(0, 0, 0, 0.15);
+    --border-radius: 8px;
+    --transition: all 0.3s ease;
   }
   
   body {
@@ -21,7 +27,8 @@
     color: var(--color-text);
     margin: 0;
     padding: 0;
-    min-height: 200vh;
+    min-height: 100vh;
+    line-height: 1.6;
   }
   
   /* ======================
@@ -30,14 +37,23 @@
   .catalogo-container {
     background-color: var(--color-white);
     padding: 2rem;
-    border-radius: 8px;
+    border-radius: var(--border-radius);
     box-shadow: var(--shadow-sm);
     width: 90%;
-    max-width: 800px;
-    text-align: center;
+    max-width: 1200px;
     margin: 20px auto;
   }
   
+  .catalogo-container h1 {
+    color: var(--color-primary-dark);
+    text-align: center;
+    margin-bottom: 1.5rem;
+    font-size: 2.5rem;
+  }
+  
+  /* ======================
+     CONTENEDORES DE BOTONES
+     ====================== */
   .button-container {
     display: flex;
     flex-wrap: wrap;
@@ -48,16 +64,53 @@
   }
   
   /* ======================
-     ESTILOS DE BOTONES
+     BOTONES DE GÉNERO
+     ====================== */
+  .genre-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin: 25px 0;
+  }
+  
+  .genre-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 20px;
+    background-color: var(--color-gray);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  
+  .genre-btn:hover {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+  
+  .genre-btn.active {
+    background-color: var(--color-primary-dark);
+    color: var(--color-white);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+  
+  /* ======================
+     ESTILOS DE BOTONES PRINCIPALES
      ====================== */
   button {
     padding: 12px 24px;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--border-radius);
     cursor: pointer;
     font-size: 16px;
     font-weight: 500;
-    transition: all 0.3s ease;
+    transition: var(--transition);
     min-width: 200px;
     text-align: center;
   }
@@ -87,34 +140,7 @@
     transform: translateY(-2px);
     box-shadow: var(--shadow-sm);
   }
-  
-  /* Botón Registrar Libro - Versión corregida */
-  #registerBookButton {
-    background-color: var(--color-success);
-    color: var(--color-white);
-    display: none; /* Oculto por defecto */
-    border: 2px solid var(--color-success);
-    opacity: 1;
-    visibility: visible;
-    transition: all 0.3s ease;
-    animation: fadeIn 0.5s ease forwards;
-    animation-delay: 0.2s;
-  }
-  
-  #registerBookButton.visible {
-    display: inline-block; /* Mostrado cuando tiene clase visible */
-  }
-  
-  #registerBookButton:hover {
-    background-color: var(--color-success-dark);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-sm);
-  }
-  
-  /* ======================
-     CARRUSEL
-     ====================== */
-  .carrusel-container {
+    .carrusel-container {
     display: none;
     position: relative;
     margin: 30px auto;
@@ -155,7 +181,7 @@
     cursor: pointer;
     border-radius: 50%;
     z-index: 10;
-    transition: all 0.3s ease;
+    transition: var(--transition);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -177,6 +203,104 @@
   }
   
   /* ======================
+     CONTENEDOR DE LIBROS
+     ====================== */
+  .libros-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 25px;
+    margin-top: 30px;
+    padding: 15px;
+  }
+  
+  .libro-card {
+    background: var(--color-white);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+  }
+  
+  .libro-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+  }
+  
+  .libro-imagen {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  }
+  
+  .libro-info {
+    padding: 20px;
+  }
+  
+  .libro-titulo {
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+    color: var(--color-primary-dark);
+    font-weight: 600;
+  }
+  
+  .libro-autor {
+    font-size: 0.95rem;
+    color: var(--color-gray-dark);
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+  
+  .libro-genero {
+    display: inline-block;
+    padding: 4px 12px;
+    background-color: var(--color-secondary);
+    color: white;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    margin-bottom: 12px;
+  }
+  
+  .libro-descripcion {
+    font-size: 0.9rem;
+    color: var(--color-text);
+    margin-bottom: 15px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.5;
+  }
+  
+  .libro-estado {
+    font-weight: bold;
+    color: var(--color-success);
+    font-size: 0.9rem;
+  }
+  
+  .libro-estado.no-disponible {
+    color: var(--color-danger);
+  }
+  
+  /* Mensajes de estado */
+  .no-books {
+    text-align: center;
+    color: var(--color-gray-dark);
+    font-size: 1.1rem;
+    grid-column: 1 / -1;
+    padding: 30px;
+  }
+  
+  .error-message {
+    text-align: center;
+    color: var(--color-danger);
+    font-size: 1.1rem;
+    grid-column: 1 / -1;
+    padding: 30px;
+  }
+  
+  /* ======================
      SECCIÓN SCROLL
      ====================== */
   #scrollSection {
@@ -184,7 +308,7 @@
     background-color: var(--color-primary);
     color: var(--color-white);
     text-align: center;
-    transition: all 0.5s ease;
+    transition: var(--transition);
     margin-top: 40px;
   }
   
@@ -221,13 +345,25 @@
     to { opacity: 1; transform: translateY(0); }
   }
   
-  .button-container button {
+  .button-container button, 
+  .genre-btn {
     animation: fadeIn 0.5s ease forwards;
+  }
+  
+  .libro-card {
+    animation: fadeIn 0.5s ease forwards;
+    animation-delay: calc(var(--order) * 0.1s);
   }
   
   /* ======================
      DISEÑO RESPONSIVE
      ====================== */
+  @media (max-width: 992px) {
+    .libros-container {
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    }
+  }
+  
   @media (max-width: 768px) {
     .catalogo-container {
       padding: 1.5rem;
@@ -242,14 +378,26 @@
       min-width: 160px;
       padding: 10px 18px;
     }
-  }
-  
-  @media (max-width: 480px) {
-    .button-container {
-      flex-direction: column;
+    
+    .libros-container {
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
     }
     
-    button {
+    .libro-imagen {
+      height: 180px;
+    }
+  }
+  
+  @media (max-width: 576px) {
+    .button-container, 
+    .genre-buttons {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    
+    button, 
+    .genre-btn {
       width: 100%;
       margin-bottom: 8px;
     }
@@ -271,5 +419,29 @@
     
     #scrollSection .content {
       font-size: 16px;
+    }
+    
+    .libros-container {
+      grid-template-columns: 1fr;
+    }
+    
+    .libro-card {
+      max-width: 350px;
+      margin: 0 auto;
+    }
+  }
+  
+  @media (max-width: 400px) {
+    .catalogo-container h1 {
+      font-size: 2rem;
+    }
+    
+    .genre-btn {
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    
+    .libro-info {
+      padding: 15px;
     }
   }

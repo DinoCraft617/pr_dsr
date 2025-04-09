@@ -112,7 +112,16 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       ...helmet.contentSecurityPolicy.getDefaultDirectives(),
-      "img-src": ["'self'", "data:", "https://images.unsplash.com"],
+      "img-src": [
+        "'self'", 
+        "data:", 
+        "https://images.unsplash.com",
+        "https://www.libreralia.com",
+        "https://www.rae.es",
+        "https://latam.casadellibro.com",
+        "https://intothebooksheart.com",
+        "https://524499105000-my.sharepoint.com"
+      ],
       "script-src": ["'self'"],
       "script-src-attr": ["'none'"],
     },
@@ -746,31 +755,6 @@ app.post('/registrarLibro', authenticateJWT, [
   }
 });
 
-// Middleware para verificar sesión
-const verificarSesion = async (req, res, next) => {
-  const userId = req.headers['user-id'] || req.params.userId;
-  
-  if (!userId) {
-      return res.status(401).json({ error: 'No autorizado' });
-  }
-
-  try {
-      const [rows] = await pool.query(
-          'SELECT id_user FROM usuarios WHERE id_user = ?',
-          [userId]
-      );
-
-      if (rows.length === 0) {
-          return res.status(401).json({ error: 'Usuario no válido' });
-      }
-
-      next();
-  } catch (error) {
-      console.error('Error al verificar sesión:', error);
-      res.status(500).json({ error: 'Error al verificar sesión' });
-  }
-};
-
 // Ruta para verificar si un usuario es administrador
 app.get('/verificarAdmin/:userId', async (req, res) => {
   try {
@@ -828,9 +812,29 @@ app.get('/checkAdminSession', async (req, res) => {
   }
 });
 
-app.post('/registrarLibro', verificarSesion, async (req, res) => {
-  // ... código existente
+// Ruta para obtener todos los libros
+app.get('/obtenerLibros', async (req, res) => {
+  try {
+      const [libros] = await pool.query('SELECT * FROM libro');
+      res.json(libros);
+  } catch (error) {
+      console.error('Error al obtener libros:', error);
+      res.status(500).json({ error: 'Error al obtener libros' });
+  }
 });
+
+// Ruta para obtener libros por género
+app.get('/obtenerLibrosPorGenero', async (req, res) => {
+  try {
+      const genero = req.query.genero;
+      const [libros] = await pool.query('SELECT * FROM libro WHERE genero = ?', [genero]);
+      res.json(libros);
+  } catch (error) {
+      console.error('Error al obtener libros por género:', error);
+      res.status(500).json({ error: 'Error al obtener libros por género' });
+  }
+});
+
 
 // ======================
 // Manejo de Errores Global

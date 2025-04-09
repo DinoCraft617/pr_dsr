@@ -3,11 +3,9 @@
     <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Catálogo de Libros</title>
     <link rel="stylesheet" href="/CSS/catalogo.css">
     <link rel="icon" href="data:,">
-    
     </head>
     <body>
         <div class="catalogo-container">
@@ -16,7 +14,18 @@
             <div class="button-container">
                 <button id="toggleCarrusel">Mostrar Carrusel</button>
                 <button id="settingsButton" class="styled-button">Configuración</button>
-            </div>xº
+            </div>
+
+            <!-- Nuevos botones de géneros -->
+            <div class="genre-buttons">
+                <button class="genre-btn" data-genero="Todos">Todos</button>
+                <button class="genre-btn" data-genero="Novela">Novela</button>
+                <button class="genre-btn" data-genero="Ciencia Ficción">Ciencia Ficción</button>
+                <button class="genre-btn" data-genero="Fantasía">Fantasía</button>
+                <button class="genre-btn" data-genero="Misterio">Misterio</button>
+                <button class="genre-btn" data-genero="Terror">Terror</button>
+                <button class="genre-btn" data-genero="Romance">Romance</button>
+            </div>
 
             <div class="carrusel-container" id="carruselContainer">
                 <div class="carrusel">
@@ -33,6 +42,9 @@
                 <button class="carrusel-btn prev-btn">&#10094;</button>
                 <button class="carrusel-btn next-btn">&#10095;</button>
             </div>
+
+            <!-- Contenedor para mostrar los libros filtrados -->
+            <div id="librosContainer" class="libros-container"></div>
         </div>
         <section id="scrollSection">
             <h2>Descubre un mundo de historias</h2>
