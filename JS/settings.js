@@ -1,97 +1,148 @@
-// Cargar el estado del MFA al iniciar la página
-window.addEventListener("load", async () => {
-    try {
-        const response = await fetch("http://localhost:3000/getUserSettings", {
-            method: "GET",
-            credentials: "include", // Incluye las cookies de sesión
-        });
+// Variables para almacenar cambios pendientes
+let cambiosPendientes = {};
 
-        const result = await response.json();
+// Cargar configuración inicial
+async function cargarConfiguracion() {
+  try {
+    const response = await fetch("https://localhost/getUserSettings", {
+      method: "GET",
+      credentials: "include",
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json"
+      }
+    });
 
-        if (result.success) {
-            document.getElementById("mfaEnabled").checked = result.mfaEnabled;
-            document.getElementById("nombre").value = result.nombre;
-        } else {
-            console.error("Error al cargar la configuración:", result.error);
-        }
-    } catch (error) {
-        console.error("Error al cargar la configuración:", error);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || `Error HTTP! estado: ${response.status}`);
     }
-});
 
-// Mostrar el modal para ingresar el código de verificación
-function showVerificationModal() {
-    const modal = document.getElementById("verificationModal");
-    modal.style.display = "block";
+    const resultado = await response.json();
+    console.log('Respuesta de configuración:', resultado);
+
+    if (resultado.success) {
+      document.getElementById("mfaEnabled").checked = resultado.user.mfaEnabled;
+      document.getElementById("nombre").value = resultado.user.name;
+      return true;
+    } else {
+      throw new Error(resultado.error || "Error al cargar configuración");
+    }
+  } catch (error) {
+    console.error("Error al cargar configuración:", error);
+    alert("Error al cargar configuración: " + error.message);
+    return false;
+  }
 }
 
-// Ocultar el modal
-function hideVerificationModal() {
-    const modal = document.getElementById("verificationModal");
-    modal.style.display = "none";
+// Mostrar modal de verificación
+function mostrarModalVerificacion() {
+  document.getElementById("verificationModal").style.display = "block";
 }
 
-// Cerrar el modal al hacer clic en la "X"
-document.querySelector(".close").addEventListener("click", hideVerificationModal);
+// Ocultar modal de verificación
+function ocultarModalVerificacion() {
+  document.getElementById("verificationModal").style.display = "none";
+  document.getElementById("verificationCode").value = "";
+}
 
-// Enviar el código de verificación
-document.getElementById("submitVerificationCode").addEventListener("click", async () => {
-    const code = document.getElementById("verificationCode").value;
+// Cerrar modal al hacer clic en la X
+document.querySelector(".close").addEventListener("click", ocultarModalVerificacion);
 
-    if (!code) {
-        alert("Debes ingresar el código de verificación.");
-        return;
-    }
-
-    try {
-        // Verificar el código y guardar los cambios
-        const saveResponse = await fetch("http://localhost:3000/saveSettings", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                oldPassword: document.getElementById("oldPassword").value,
-                newPassword: document.getElementById("newPassword").value,
-                mfaEnabled: document.getElementById("mfaEnabled").checked,
-                nombre: document.getElementById("nombre").value,
-                code,
-            }),
-            credentials: "include", // Incluye las cookies de sesión
-        });
-
-        const saveResult = await saveResponse.json();
-
-        if (saveResult.success) {
-            alert("Cambios guardados correctamente.");
-            hideVerificationModal();
-        } else {
-            alert("Error: " + saveResult.error);
-        }
-    } catch (error) {
-        console.error("Error al guardar los cambios:", error);
-        alert("Hubo un problema al guardar los cambios.");
-    }
-});
-
-// Guardar los cambios al hacer clic en el botón
+// Manejar el envío del formulario
 document.getElementById("saveSettingsButton").addEventListener("click", async () => {
+  // Recoger los cambios
+  cambiosPendientes = {
+    oldPassword: document.getElementById("oldPassword").value,
+    newPassword: document.getElementById("newPassword").value,
+    mfaEnabled: document.getElementById("mfaEnabled").checked,
+    nombre: document.getElementById("nombre").value
+  };
+
+  // Verificar si hay cambios que requieran verificación
+  if (cambiosPendientes.oldPassword || cambiosPendientes.newPassword || cambiosPendientes.mfaEnabled) {
     try {
-        // Enviar una solicitud para generar un código de verificación
-        const response = await fetch("http://localhost:3000/generateVerificationCode", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include", // Incluye las cookies de sesión
-        });
-
-        const result = await response.json();
-
-        if (result.success) {
-            // Mostrar el modal para ingresar el código de verificación
-            showVerificationModal();
-        } else {
-            alert("Error al generar el código de verificación.");
+      // Solicitar código de verificación
+      const response = await fetch("https://localhost/generateVerificationCode", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
         }
+      });
+
+      const resultado = await response.json();
+
+      if (resultado.success) {
+        mostrarModalVerificacion();
+      } else {
+        alert("Error al solicitar código de verificación: " + (resultado.error || "Error desconocido"));
+      }
     } catch (error) {
-        console.error("Error al guardar los cambios:", error);
-        alert("Hubo un problema al guardar los cambios.");
+      console.error("Error al solicitar verificación:", error);
+      alert("Error al solicitar código de verificación");
     }
+  } else {
+    // Guardar cambios que no requieren verificación
+    guardarCambios({});
+  }
+});
+
+// Manejar la verificación del código
+document.getElementById("submitVerificationCode").addEventListener("click", async () => {
+  const codigo = document.getElementById("verificationCode").value.trim();
+  
+  if (!codigo) {
+    alert("Por favor ingrese el código de verificación");
+    return;
+  }
+
+  try {
+    // Incluir el código en los cambios pendientes
+    await guardarCambios({ ...cambiosPendientes, code: codigo });
+  } catch (error) {
+    console.error("Error al verificar código:", error);
+    alert("Error al verificar código: " + error.message);
+  }
+});
+
+// Función para guardar cambios
+async function guardarCambios(cambios) {
+  try {
+    const response = await fetch("https://localhost/saveSettings", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify(cambios)
+    });
+
+    const resultado = await response.json();
+
+    if (!response.ok) {
+      throw new Error(resultado.error || "Error al guardar cambios");
+    }
+
+    if (resultado.success) {
+      alert("Cambios guardados exitosamente");
+      ocultarModalVerificacion();
+      // Limpiar campos de contraseña
+      document.getElementById("oldPassword").value = "";
+      document.getElementById("newPassword").value = "";
+    } else {
+      throw new Error(resultado.error || "Error al guardar cambios");
+    }
+  } catch (error) {
+    console.error("Error al guardar cambios:", error);
+    alert(error.message || "Error al guardar cambios");
+    throw error;
+  }
+}
+
+// Cargar configuración cuando la página se carga
+window.addEventListener("load", async () => {
+  await cargarConfiguracion();
 });

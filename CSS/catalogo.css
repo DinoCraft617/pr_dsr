@@ -1,163 +1,275 @@
-body {
+/* ======================
+   VARIABLES Y ESTILOS BASE
+   ====================== */
+   :root {
+    --color-primary: #8b7355;
+    --color-primary-dark: #6b5a46;
+    --color-secondary: #4a6fa5;
+    --color-secondary-dark: #3a5a80;
+    --color-success: #28a745;
+    --color-success-dark: #218838;
+    --color-text: #3e3e3e;
+    --color-bg: #f4f1ea;
+    --color-white: #ffffff;
+    --shadow-sm: 0 4px 8px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 6px 12px rgba(0, 0, 0, 0.15);
+  }
+  
+  body {
     font-family: 'Georgia', serif;
-    background-color: #f4f1ea;
-    color: #3e3e3e;
+    background-color: var(--color-bg);
+    color: var(--color-text);
     margin: 0;
     padding: 0;
-    min-height: 200vh; /* Altura suficiente para permitir scroll */
-}
-
-.catalogo-container {
-    background-color: #ffffff;
+    min-height: 200vh;
+  }
+  
+  /* ======================
+     CONTENEDORES PRINCIPALES
+     ====================== */
+  .catalogo-container {
+    background-color: var(--color-white);
     padding: 2rem;
     border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-sm);
     width: 90%;
     max-width: 800px;
     text-align: center;
     margin: 20px auto;
-}
-
-h1 {
-    color: #5a4a3a;
-    margin-bottom: 20px;
-}
-
-#toggleCarrusel {
-    background-color: #8b7355;
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 4px;
-    font-size: 16px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-}
-
-#toggleCarrusel:hover {
-    background-color: #6b5a46;
-}
-
-.carrusel-container {
-    display: none;
-    margin-top: 20px;
-    position: relative;
-    overflow: hidden;
-    border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.carrusel {
+  }
+  
+  .button-container {
     display: flex;
-    transition: transform 0.5s ease;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  /* ======================
+     ESTILOS DE BOTONES
+     ====================== */
+  button {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    min-width: 200px;
+    text-align: center;
+  }
+  
+  /* Botón Mostrar Carrusel */
+  #toggleCarrusel {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    border: 2px solid var(--color-primary);
+  }
+  
+  #toggleCarrusel:hover {
+    background-color: var(--color-primary-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+  
+  /* Botón Configuración */
+  .styled-button {
+    background-color: var(--color-secondary);
+    color: var(--color-white);
+    border: 2px solid var(--color-secondary);
+  }
+  
+  .styled-button:hover {
+    background-color: var(--color-secondary-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+  
+  /* Botón Registrar Libro - Versión corregida */
+  #registerBookButton {
+    background-color: var(--color-success);
+    color: var(--color-white);
+    display: none; /* Oculto por defecto */
+    border: 2px solid var(--color-success);
+    opacity: 1;
+    visibility: visible;
+    transition: all 0.3s ease;
+    animation: fadeIn 0.5s ease forwards;
+    animation-delay: 0.2s;
+  }
+  
+  #registerBookButton.visible {
+    display: inline-block; /* Mostrado cuando tiene clase visible */
+  }
+  
+  #registerBookButton:hover {
+    background-color: var(--color-success-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+  
+  /* ======================
+     CARRUSEL
+     ====================== */
+  .carrusel-container {
+    display: none;
+    position: relative;
+    margin: 30px auto;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: var(--shadow-md);
+    max-width: 800px;
+  }
+  
+  .carrusel {
+    display: flex;
+    transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    height: 400px;
+  }
+  
+  .carrusel-item {
+    min-width: 100%;
+    box-sizing: border-box;
+    position: relative;
+  }
+  
+  .carrusel-item img {
     width: 100%;
-}
-
-.carrusel-item {
-    flex: 0 0 100%;
-    transition: transform 0.5s ease;
-    width: 100%;
-}
-
-.carrusel-item img {
-    width: 100%;
-    height: auto;
-    border-radius: 8px;
-}
-
-.carrusel-btn {
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  
+  .carrusel-btn {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: rgba(0, 0, 0, 0.6);
     color: white;
     border: none;
-    padding: 10px;
+    padding: 18px;
+    font-size: 24px;
     cursor: pointer;
-    font-size: 18px;
     border-radius: 50%;
-    transition: background-color 0.3s ease;
-}
-
-.carrusel-btn:hover {
-    background-color: rgba(0, 0, 0, 0.8);
-}
-
-.prev-btn {
-    left: 10px;
-}
-
-.next-btn {
-    right: 10px;
-}
-
-/* Estilos para la sección que cambia de color */
-#scrollSection {
-    padding: 40px 20px;
-    background-color: #8b7355; /* Color original */
-    color: white;
+    z-index: 10;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+  }
+  
+  .carrusel-btn:hover {
+    background-color: rgba(0, 0, 0, 0.9);
+    transform: translateY(-50%) scale(1.1);
+  }
+  
+  .prev-btn {
+    left: 25px;
+  }
+  
+  .next-btn {
+    right: 25px;
+  }
+  
+  /* ======================
+     SECCIÓN SCROLL
+     ====================== */
+  #scrollSection {
+    padding: 60px 20px;
+    background-color: var(--color-primary);
+    color: var(--color-white);
     text-align: center;
-    transition: background-color 0.5s ease;
-}
-
-#scrollSection h2 {
-    margin-bottom: 20px;
-}
-
-#scrollSection .content {
+    transition: all 0.5s ease;
+    margin-top: 40px;
+  }
+  
+  #scrollSection .content {
     max-width: 800px;
     margin: 0 auto;
     text-align: left;
-}
-
-/* Estilos para el contenedor de configuración */
-.settings-container {
-    background-color: #ffffff;
-    padding: 2rem;
-    border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    width: 90%;
-    max-width: 600px;
-    margin: 20px auto;
-    text-align: center;
-}
-
-.settings-container h1 {
-    color: #5a4a3a;
-    margin-bottom: 20px;
-}
-
-.settings-container form {
-    margin-bottom: 20px;
-    text-align: left;
-}
-
-.settings-container input {
-    width: 100%;
-    padding: 10px;
-    margin-bottom: 10px;
-    border: 1px solid #ccc;
+    line-height: 1.8;
+    font-size: 18px;
+  }
+  
+  #scrollSection h2 {
+    font-size: 2.2rem;
+    margin-bottom: 30px;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+  }
+  
+  #scrollSection .content p {
+    transition: transform 0.3s ease;
+    padding: 8px;
     border-radius: 4px;
-    font-size: 16px;
-}
-
-.settings-container button {
-    background-color: #8b7355;
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 4px;
-    font-size: 16px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-}
-
-.settings-container button:hover {
-    background-color: #6b5a46;
-}
-
-.settings-container label {
-    display: block;
-    margin-bottom: 10px;
-    font-size: 16px;
-}
+  }
+  
+  #scrollSection .content p:hover {
+    transform: translateX(10px);
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+  
+  /* ======================
+     ANIMACIONES
+     ====================== */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .button-container button {
+    animation: fadeIn 0.5s ease forwards;
+  }
+  
+  /* ======================
+     DISEÑO RESPONSIVE
+     ====================== */
+  @media (max-width: 768px) {
+    .catalogo-container {
+      padding: 1.5rem;
+      width: 95%;
+    }
+    
+    .carrusel {
+      height: 300px;
+    }
+    
+    button {
+      min-width: 160px;
+      padding: 10px 18px;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .button-container {
+      flex-direction: column;
+    }
+    
+    button {
+      width: 100%;
+      margin-bottom: 8px;
+    }
+    
+    .carrusel {
+      height: 200px;
+    }
+    
+    .carrusel-btn {
+      width: 40px;
+      height: 40px;
+      padding: 12px;
+      font-size: 20px;
+    }
+    
+    #scrollSection {
+      padding: 40px 15px;
+    }
+    
+    #scrollSection .content {
+      font-size: 16px;
+    }
+  }

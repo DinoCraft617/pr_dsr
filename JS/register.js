@@ -1,39 +1,54 @@
-// Función de registro
 async function register() {
-    // Obtener valores de los inputs
-    const username = document.getElementById("username").value;
-    const email = document.getElementById("email").value;
+    const username = document.getElementById("username").value.trim();
+    const email = document.getElementById("email").value.trim().toLowerCase();
     const password = document.getElementById("password").value;
     const confirmPassword = document.getElementById("confirmPassword").value;
 
-    // Validar que las contraseñas coincidan
+    // Validación básica (igual que antes)
+    if (!username || !email || !password || !confirmPassword) {
+        alert("Por favor complete todos los campos");
+        return;
+    }
+
     if (password !== confirmPassword) {
         alert("Las contraseñas no coinciden");
         return;
     }
 
     try {
-        // Enviar datos al backend
-        const response = await fetch("http://localhost:3000/registerUser", {
+        const response = await fetch("https://localhost/registerUser", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { 
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            credentials: "include",
             body: JSON.stringify({ username, email, password, confirmPassword })
         });
 
-        const result = await response.json();
+        // Manejo mejorado de la respuesta
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => null);
+            const errorMessage = errorData?.error || `Error HTTP: ${response.status}`;
+            throw new Error(errorMessage);
+        }
 
-        // Verificar respuesta del servidor
-        if (result.success) {
-            alert("Cuenta creada con éxito. Ahora puedes iniciar sesión.");
-            window.location.href = "/"; // Redirige a la raíz (index.html)
+        const data = await response.json();
+
+        if (data.success) {
+            alert(data.message || "Registro exitoso");
+            window.location.href = "/HTML/login.html";
         } else {
-            alert("Error al registrar el usuario: " + result.error);
+            throw new Error(data.error || "Error en el registro");
         }
     } catch (error) {
-        console.error("Error al registrar el usuario:", error);
-        alert("Hubo un problema al crear la cuenta.");
+        console.error("Error completo:", error);
+        alert(`Error al registrar: ${error.message}`);
     }
 }
 
-// Add event listener to the register button
-document.getElementById("registerButton").addEventListener("click", register);
+// Mismo event listener
+document.getElementById("registerButton").addEventListener("click", async (e) => {
+    e.preventDefault();
+    await register();
+});

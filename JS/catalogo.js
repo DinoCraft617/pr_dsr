@@ -1,87 +1,189 @@
-const toggleButton = document.getElementById('toggleCarrusel');
-const carruselContainer = document.getElementById('carruselContainer');
-const carrusel = document.querySelector('.carrusel');
-const prevBtn = document.querySelector('.prev-btn');
-const nextBtn = document.querySelector('.next-btn');
-let currentIndex = 0;
-
-// Mostrar/ocultar el carrusel
-toggleButton.addEventListener('click', () => {
-    if (carruselContainer.style.display === 'none' || carruselContainer.style.display === '') {
-        carruselContainer.style.display = 'block';
-        toggleButton.textContent = 'Ocultar Carrusel';
-    } else {
-        carruselContainer.style.display = 'none';
-        toggleButton.textContent = 'Mostrar Carrusel';
-    }
-});
-
-// Navegación del carrusel
-prevBtn.addEventListener('click', () => {
-    if (currentIndex > 0) {
-        currentIndex--;
-    } else {
-        currentIndex = carrusel.children.length - 1;
-    }
-    updateCarrusel();
-    resetInterval(); // Reinicia el intervalo al interactuar manualmente
-});
-
-nextBtn.addEventListener('click', () => {
-    if (currentIndex < carrusel.children.length - 1) {
-        currentIndex++;
-    } else {
-        currentIndex = 0;
-    }
-    updateCarrusel();
-    resetInterval(); // Reinicia el intervalo al interactuar manualmente
-});
-
-// Actualizar la posición del carrusel
-function updateCarrusel() {
-    const offset = -currentIndex * 100;
-    carrusel.style.transform = `translateX(${offset}%)`;
+// Función para mostrar mensajes de depuración
+function debug(message) {
+    console.log(`[DEBUG] ${message}`);
 }
 
-// Cambiar el color de fondo al hacer scroll
-const scrollSection = document.getElementById('scrollSection');
-
-window.onscroll = () => {
-    const scrollPosition = window.scrollY;
-
-    // Cambia el color de fondo cuando el scroll sea mayor a 100px
-    if (scrollPosition > 100) {
-        scrollSection.style.backgroundColor = '#6b5a46'; // Color más oscuro
-        scrollSection.style.transition = 'background-color 0.5s ease';
-    } else {
-        scrollSection.style.backgroundColor = '#8b7355'; // Color original
+// Verificar si los elementos del DOM existen
+function verifyElements() {
+    for (const [key, element] of Object.entries(elements)) {
+        if (!element) {
+            console.error(`Elemento no encontrado: ${key}`);
+            return false;
+        }
     }
+    return true;
+}
+
+// Elementos del DOM con verificación segura
+const elements = {
+    toggleButton: document.getElementById('toggleCarrusel'),
+    carruselContainer: document.getElementById('carruselContainer'),
+    carrusel: document.querySelector('.carrusel'),
+    prevBtn: document.querySelector('.prev-btn'),
+    nextBtn: document.querySelector('.next-btn'),
+    settingsButton: document.getElementById('settingsButton'),
+    registerBookButton: document.getElementById('registerBookButton'),
+    scrollSection: document.getElementById('scrollSection')
 };
 
-// Función para avanzar automáticamente el carrusel
-let interval = setInterval(() => {
-    if (currentIndex < carrusel.children.length - 1) {
-        currentIndex++;
-    } else {
-        currentIndex = 0;
-    }
-    updateCarrusel();
-}, 3000); // Cambia de imagen cada 3 segundos
-
-// Reiniciar el intervalo cuando el usuario interactúa manualmente
-function resetInterval() {
-    clearInterval(interval); // Detiene el intervalo actual
-    interval = setInterval(() => {
-        if (currentIndex < carrusel.children.length - 1) {
-            currentIndex++;
-        } else {
-            currentIndex = 0;
-        }
-        updateCarrusel();
-    }, 3000); // Reinicia el intervalo
+// Verificar todos los elementos
+if (!verifyElements()) {
+    console.error('Error: Algunos elementos no se encontraron en la página');
 }
 
-// Redirigir a settings.html
-document.getElementById("settingsButton").addEventListener("click", () => {
-    window.location.href = "settings.html"; // Redirige a settings.html
-});
+// Estado del carrusel
+let carruselState = {
+    currentIndex: 0,
+    interval: null,
+    autoRotateDelay: 5000,
+    isAutoRotating: false
+};
+
+// Función auxiliar para calcular el nuevo índice
+function calculateNewIndex(direction, currentIndex, totalItems) {
+    if (direction === 'next') {
+        return currentIndex < totalItems - 1 ? currentIndex + 1 : 0;
+    }
+    return currentIndex > 0 ? currentIndex - 1 : totalItems - 1;
+}
+
+// Funciones del carrusel
+function toggleCarrusel() {
+    debug('Botón toggleCarrusel clickeado');
+    const isHidden = elements.carruselContainer.style.display === 'none';
+    elements.carruselContainer.style.display = isHidden ? 'block' : 'none';
+    elements.toggleButton.textContent = isHidden ? 'Ocultar Carrusel' : 'Mostrar Carrusel';
+    
+    if (isHidden) {
+        updateCarrusel();
+        startAutoRotation();
+    } else {
+        stopAutoRotation();
+    }
+}
+
+function navigateCarrusel(direction) {
+    debug(`Navegación del carrusel: ${direction}`);
+    const { children } = elements.carrusel;
+    carruselState.currentIndex = calculateNewIndex(
+        direction,
+        carruselState.currentIndex,
+        children.length
+    );
+    
+    updateCarrusel();
+    resetAutoRotation();
+}
+function updateCarrusel() {
+    elements.carrusel.style.transform = `translateX(${-carruselState.currentIndex * 100}%)`;
+}
+
+// Auto-rotación
+function startAutoRotation() {
+    debug('Iniciando auto-rotación');
+    if (!carruselState.interval && elements.carruselContainer.style.display !== 'none') {
+        carruselState.interval = setInterval(() => navigateCarrusel('next'), carruselState.autoRotateDelay);
+        carruselState.isAutoRotating = true;
+    }
+}
+
+function stopAutoRotation() {
+    debug('Deteniendo auto-rotación');
+    if (carruselState.interval) {
+        clearInterval(carruselState.interval);
+        carruselState.interval = null;
+        carruselState.isAutoRotating = false;
+    }
+}
+
+function resetAutoRotation() {
+    stopAutoRotation();
+    startAutoRotation();
+}
+
+// Efecto de scroll (usando scrollY en lugar de pageYOffset)
+function handleScroll() {
+    const scrollY = window.scrollY; // <-- Aquí está la corrección principal
+    if (elements.scrollSection) {
+        elements.scrollSection.style.backgroundColor = scrollY > 100 ? '#6b5a46' : '#8b7355';
+    }
+}
+
+// Redirecciones
+function redirectTo(page) {
+    debug(`Redirigiendo a: ${page}`);
+    window.location.href = page;
+}
+
+// Verificación de permisos
+async function checkAdminPermissions() {
+    try {
+        debug('Verificando permisos de admin');
+        const userId = localStorage.getItem('userId');
+        const authToken = localStorage.getItem('authToken');
+        
+        if (!userId) {
+            debug('No hay userId en localStorage');
+            elements.registerBookButton?.classList.add('hidden-button');
+            return;
+        }
+
+        const response = await fetch(`/verificarAdmin/${userId}`, {
+            headers: {
+                'Authorization': `Bearer ${authToken}`
+            }
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        debug(`Resultado de verificación: ${JSON.stringify(result)}`);
+
+        if (result.esAdmin) {
+            elements.registerBookButton?.classList.remove('hidden-button');
+        } else {
+            elements.registerBookButton?.classList.add('hidden-button');
+        }
+    } catch (error) {
+        console.error('Error al verificar permisos:', error);
+        elements.registerBookButton?.classList.add('hidden-button');
+    }
+}
+
+// Configurar event listeners
+function setupEventListeners() {
+    debug('Configurando event listeners');
+    
+    elements.toggleButton?.addEventListener('click', toggleCarrusel);
+    elements.prevBtn?.addEventListener('click', () => navigateCarrusel('prev'));
+    elements.nextBtn?.addEventListener('click', () => navigateCarrusel('next'));
+    elements.settingsButton?.addEventListener('click', () => redirectTo('settings.html'));
+    elements.registerBookButton?.addEventListener('click', () => redirectTo('reglibro.html'));
+    
+    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('resize', updateCarrusel);
+}
+
+// Inicialización
+function init() {
+    debug('Inicializando aplicación');
+    setupEventListeners();
+    checkAdminPermissions();
+    
+    // Iniciar rotación solo si el carrusel está visible
+    if (elements.carruselContainer && elements.carruselContainer.style.display !== 'none') {
+        startAutoRotation();
+    }
+    
+    // Verificar permisos periódicamente
+    setInterval(checkAdminPermissions, 300000);
+}
+
+// Esperar a que el DOM esté completamente cargado
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+} else {
+    setTimeout(init, 0);
+}

@@ -4,12 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registro de Libros</title>
-    <link rel="stylesheet" href="reglibro.css">
+    <link rel="stylesheet" href="/CSS/reglibro.css">
+    <link rel="icon" href="data:,">
 </head>
 <body>
     <div class="form-container">
         <h2>Registro de Libros</h2>
-        <form id="registroLibroForm">
+        
+        <!-- Mensaje de estado -->
+        <div id="mensajeEstado"></div>
+        
+        <!-- Formulario (oculto inicialmente) -->
+        <form id="registroLibroForm" style="display: none;">
+            
             <label for="nombre">Nombre del Libro:</label>
             <input type="text" id="nombre" name="nombre" required>
 
@@ -35,14 +42,17 @@
                 <option value="No_Disponible">No Disponible</option>
             </select>
 
-            <label for="imagen">Imagen del Libro:</label>
-            <input type="file" id="imagen" name="imagen" accept="image/*" required>
+            <label for="imagen">URL de la Imagen del Libro:</label>
+            <input type="url" id="imagen" name="imagen" required>
+            <small>Ejemplo: https://ejemplo.com/imagen.jpg</small>
 
             <button type="submit">Registrar Libro</button>
+            <br><br>
+            <a href="catalogo.html" class="boton-catalogo">Ver Catálogo de Libros</a>
         </form>
-        <div id="mensaje"></div>
+        
     </div>
 
-    <script src="reglibro.js"></script>
+    <script src="/JS/reglibro.js"></script>
 </body>
 </html>
