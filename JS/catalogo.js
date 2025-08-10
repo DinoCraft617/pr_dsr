@@ -1,250 +1,560 @@
-// Función para mostrar mensajes de depuración
-function debug(message) {
-    console.log(`[DEBUG] ${message}`);
-}
+document.addEventListener('DOMContentLoaded', () => {
+    // Variables de estado
+    const state = {
+        currentLevel: 'carreras',
+        selectedCarrera: null,
+        selectedCuatrimestre: null,
+        selectedParcial: null,
+        temas: [],
+        filteredTemas: [],
+        isLoading: false
+    };
 
-// Verificar si los elementos del DOM existen
-function verifyElements() {
-    for (const [key, element] of Object.entries(elements)) {
-        if (!element) {
-            console.error(`Elemento no encontrado: ${key}`);
-            return false;
-        }
+    // Elementos del DOM
+    const elements = {
+        breadcrumb: document.getElementById('breadcrumb'),
+        carrerasList: document.getElementById('carrerasList'),
+        cuatrimestresList: document.getElementById('cuatrimestresList'),
+        parcialesList: document.getElementById('parcialesList'),
+        temasContainer: document.getElementById('temasContainer'),
+        resultsTitle: document.getElementById('resultsTitle'),
+        resultsCount: document.getElementById('resultsCount'),
+        searchInput: document.getElementById('searchInput'),
+        adminButton: document.getElementById('adminButton'),
+        temaModal: document.getElementById('temaModal'),
+        closeModal: document.getElementById('closeModal'),
+        modalTemaTitle: document.getElementById('modalTemaTitle'),
+        modalTemaCarrera: document.getElementById('modalTemaCarrera'),
+        modalTemaCuatrimestre: document.getElementById('modalTemaCuatrimestre'),
+        modalTemaParcial: document.getElementById('modalTemaParcial'),
+        modalTemaDescripcion: document.getElementById('modalTemaDescripcion'),
+        modalTemaLink: document.getElementById('modalTemaLink')
+    };
+
+    // Inicialización
+    init();
+
+    function init() {
+        checkAuth();
+        setupEventListeners();
+        loadInitialData();
     }
-    return true;
-}
 
-// Elementos del DOM con verificación segura (declaración única)
-const elements = {
-    toggleButton: document.getElementById('toggleCarrusel'),
-    carruselContainer: document.getElementById('carruselContainer'),
-    carrusel: document.querySelector('.carrusel'),
-    prevBtn: document.querySelector('.prev-btn'),
-    nextBtn: document.querySelector('.next-btn'),
-    settingsButton: document.getElementById('settingsButton'),
-    registerBookButton: document.getElementById('registerBookButton'),
-    scrollSection: document.getElementById('scrollSection'),
-    genreButtons: document.querySelectorAll('.genre-btn'),
-    librosContainer: document.getElementById('librosContainer')
-};
-
-// Verificar todos los elementos
-if (!verifyElements()) {
-    console.error('Error: Algunos elementos no se encontraron en la página');
-}
-
-// Estado del carrusel
-let carruselState = {
-    currentIndex: 0,
-    interval: null,
-    autoRotateDelay: 5000,
-    isAutoRotating: false
-};
-
-// Función auxiliar para calcular el nuevo índice
-function calculateNewIndex(direction, currentIndex, totalItems) {
-    if (direction === 'next') {
-        return currentIndex < totalItems - 1 ? currentIndex + 1 : 0;
-    }
-    return currentIndex > 0 ? currentIndex - 1 : totalItems - 1;
-}
-
-// Funciones del carrusel
-function toggleCarrusel() {
-    debug('Botón toggleCarrusel clickeado');
-    const isHidden = elements.carruselContainer.style.display === 'none';
-    elements.carruselContainer.style.display = isHidden ? 'block' : 'none';
-    elements.toggleButton.textContent = isHidden ? 'Ocultar Carrusel' : 'Mostrar Carrusel';
-    
-    if (isHidden) {
-        updateCarrusel();
-        startAutoRotation();
-    } else {
-        stopAutoRotation();
-    }
-}
-
-function navigateCarrusel(direction) {
-    debug(`Navegación del carrusel: ${direction}`);
-    const { children } = elements.carrusel;
-    carruselState.currentIndex = calculateNewIndex(
-        direction,
-        carruselState.currentIndex,
-        children.length
-    );
-    
-    updateCarrusel();
-    resetAutoRotation();
-}
-
-function updateCarrusel() {
-    elements.carrusel.style.transform = `translateX(${-carruselState.currentIndex * 100}%)`;
-}
-
-// Auto-rotación
-function startAutoRotation() {
-    debug('Iniciando auto-rotación');
-    if (!carruselState.interval && elements.carruselContainer.style.display !== 'none') {
-        carruselState.interval = setInterval(() => navigateCarrusel('next'), carruselState.autoRotateDelay);
-        carruselState.isAutoRotating = true;
-    }
-}
-
-function stopAutoRotation() {
-    debug('Deteniendo auto-rotación');
-    if (carruselState.interval) {
-        clearInterval(carruselState.interval);
-        carruselState.interval = null;
-        carruselState.isAutoRotating = false;
-    }
-}
-
-function resetAutoRotation() {
-    stopAutoRotation();
-    startAutoRotation();
-}
-
-// Efecto de scroll
-function handleScroll() {
-    const scrollY = window.scrollY;
-    if (elements.scrollSection) {
-        elements.scrollSection.style.backgroundColor = scrollY > 100 ? '#6b5a46' : '#8b7355';
-    }
-}
-
-// Redirecciones
-function redirectTo(page) {
-    debug(`Redirigiendo a: ${page}`);
-    window.location.href = page;
-}
-
-// Verificación de permisos
-async function checkAdminPermissions() {
-    try {
-        debug('Verificando permisos de admin');
-        const userId = localStorage.getItem('userId');
-        const authToken = localStorage.getItem('authToken');
-        
-        if (!userId) {
-            debug('No hay userId en localStorage');
-            elements.registerBookButton?.classList.add('hidden-button');
+    function checkAuth() {
+        const userData = localStorage.getItem('user');
+        if (!userData) {
+            window.location.href = '/login.html';
             return;
         }
 
-        const response = await fetch(`/verificarAdmin/${userId}`, {
-            headers: {
-                'Authorization': `Bearer ${authToken}`
+        const user = JSON.parse(userData);
+        if (user.role === 'Adm' || user.role === 'admin') {
+            elements.adminButton.style.display = 'inline-block';
+        }
+    }
+
+    function setupEventListeners() {
+        elements.searchInput.addEventListener('input', filterTemas);
+        elements.closeModal.addEventListener('click', closeModal);
+        window.addEventListener('click', handleOutsideModalClick);
+        elements.adminButton.addEventListener('click', () => {
+            window.location.href = '/user_adm.html';
+        });
+        elements.breadcrumb.addEventListener('click', handleBreadcrumbClick);
+    }
+
+    function loadInitialData() {
+        loadCarreras();
+    }
+
+    // Función para cargar carreras
+    async function loadCarreras() {
+        if (state.isLoading) return;
+        state.isLoading = true;
+        
+        try {
+            showLoadingState('carrerasList', 'Cargando carreras...');
+            
+            const response = await fetch('/api/carreras');
+            if (!response.ok) throw new Error('Error al cargar carreras');
+            
+            const carreras = await response.json();
+            renderCarreras(carreras);
+            
+            // Actualizar estado
+            state.currentLevel = 'carreras';
+            state.selectedCarrera = null;
+            state.selectedCuatrimestre = null;
+            state.selectedParcial = null;
+            state.temas = [];
+            state.filteredTemas = [];
+            
+            updateBreadcrumb();
+            updateLevelPanels();
+            updateResultsHeader();
+            
+        } catch (error) {
+            console.error('Error:', error);
+            showErrorState('carrerasList', 'Error al cargar carreras', loadCarreras);
+        } finally {
+            state.isLoading = false;
+        }
+    }
+
+    // Renderizar carreras
+    function renderCarreras(carreras) {
+        elements.carrerasList.innerHTML = '';
+        
+        if (carreras.length === 0) {
+            showEmptyState('carrerasList', 'No hay carreras disponibles');
+            return;
+        }
+        
+        carreras.forEach(carrera => {
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            card.innerHTML = `
+                <h3><i class="bi bi-mortarboard"></i> ${carrera.nombre}</h3>
+                <p>ID: ${carrera.id}</p>
+            `;
+            
+            card.addEventListener('click', () => {
+                state.selectedCarrera = carrera;
+                loadCuatrimestres(carrera.id);
+            });
+            
+            elements.carrerasList.appendChild(card);
+        });
+    }
+
+    // Cargar cuatrimestres
+    async function loadCuatrimestres(carreraId) {
+        if (state.isLoading) return;
+        state.isLoading = true;
+        
+        try {
+            showLoadingState('cuatrimestresList', 'Cargando cuatrimestres...');
+            
+            const response = await fetch(`/api/cuatrimestres?carrera=${carreraId}`);
+            if (!response.ok) throw new Error('Error al cargar cuatrimestres');
+            
+            const cuatrimestres = await response.json();
+            renderCuatrimestres(cuatrimestres);
+            
+            // Actualizar estado
+            state.currentLevel = 'cuatrimestres';
+            state.selectedCuatrimestre = null;
+            state.selectedParcial = null;
+            state.temas = [];
+            state.filteredTemas = [];
+            
+            updateBreadcrumb();
+            updateLevelPanels();
+            updateResultsHeader();
+            
+        } catch (error) {
+            console.error('Error:', error);
+            showErrorState('cuatrimestresList', 'Error al cargar cuatrimestres', () => loadCuatrimestres(carreraId));
+        } finally {
+            state.isLoading = false;
+        }
+    }
+
+    // Renderizar cuatrimestres
+    function renderCuatrimestres(cuatrimestres) {
+        elements.cuatrimestresList.innerHTML = '';
+        
+        if (cuatrimestres.length === 0) {
+            showEmptyState('cuatrimestresList', 'No hay cuatrimestres para esta carrera');
+            return;
+        }
+        
+        cuatrimestres.forEach(cuatri => {
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            card.innerHTML = `
+                <h3><i class="bi bi-calendar3"></i> Cuatrimestre ${cuatri.numero}</h3>
+                <p>ID: ${cuatri.id}</p>
+            `;
+            
+            card.addEventListener('click', () => {
+                state.selectedCuatrimestre = cuatri;
+                loadParciales();
+            });
+            
+            elements.cuatrimestresList.appendChild(card);
+        });
+    }
+
+    // Cargar parciales
+    function loadParciales() {
+        if (state.isLoading) return;
+        
+        const parciales = [
+            { id: 1, numero: 1 },
+            { id: 2, numero: 2 },
+            { id: 3, numero: 3 }
+        ];
+        
+        renderParciales(parciales);
+        
+        // Actualizar estado
+        state.currentLevel = 'parciales';
+        state.selectedParcial = null;
+        state.temas = [];
+        state.filteredTemas = [];
+        renderTemas(); // Limpiar temas anteriores
+        
+        updateBreadcrumb();
+        updateLevelPanels();    
+        updateResultsHeader();
+    }
+
+    // Renderizar parciales
+    function renderParciales(parciales) {
+        elements.parcialesList.innerHTML = '';
+        
+        parciales.forEach(parcial => {
+            const card = document.createElement('div');
+            card.className = `item-card ${state.selectedParcial?.id === parcial.id ? 'selected' : ''}`;
+            card.innerHTML = `
+                <h3><i class="bi bi-journal-bookmark"></i> Parcial ${parcial.numero}</h3>
+            `;
+            
+            card.addEventListener('click', () => {
+                state.selectedParcial = parcial;
+                state.temas = [];  // Limpiar temas anteriores
+                state.filteredTemas = [];
+                loadTemas();    // Cargar nuevos temas
+                
+                // Resaltar el parcial seleccionado
+                document.querySelectorAll('#parcialesList .item-card').forEach(c => {
+                    c.classList.remove('selected');
+                });
+                card.classList.add('selected');
+                
+                // Actualizar UI
+                updateBreadcrumb();
+                updateResultsHeader();
+            });
+            
+            elements.parcialesList.appendChild(card);
+        });
+    }
+
+    // Cargar temas
+    async function loadTemas() {
+        if (state.isLoading) return;
+        state.isLoading = true;
+        
+        try {
+            showLoadingState('temasContainer', 'Cargando temas...');
+            
+            const { selectedCarrera, selectedCuatrimestre, selectedParcial } = state;
+            const response = await fetch(`/api/temas/filtrados?carrera=${selectedCarrera.id}&cuatrimestre=${selectedCuatrimestre.id}&parcial=${selectedParcial.id}`);
+            
+            if (!response.ok) throw new Error('Error al cargar temas');
+            
+            const temas = await response.json();
+            state.temas = temas;
+            state.filteredTemas = [...temas];
+            
+            // Actualizar UI
+            updateBreadcrumb();
+            updateResultsHeader();
+            renderTemas();
+            
+        } catch (error) {
+            console.error('Error:', error);
+            showErrorState('temasContainer', 'Error al cargar temas', loadTemas);
+        } finally {
+            state.isLoading = false;
+        }
+    }
+
+    // Renderizar temas
+    function renderTemas() {
+        elements.temasContainer.innerHTML = '';
+        
+        if (state.filteredTemas.length === 0) {
+            const message = elements.searchInput.value.trim() === '' 
+                ? 'No hay temas disponibles para este parcial' 
+                : 'No se encontraron temas que coincidan con la búsqueda';
+            showEmptyState('temasContainer', message);
+            return;
+        }
+        
+        state.filteredTemas.forEach(tema => {
+            const card = document.createElement('div');
+            card.className = 'tema-card';
+            card.innerHTML = `
+                <h3>${tema.nombre}</h3>
+                <div class="tema-materia">${tema.materia || 'Sin materia especificada'}</div>
+                <div class="tema-descripcion">${tema.descripcion ? tema.descripcion.substring(0, 150) + (tema.descripcion.length > 150 ? '...' : '') : 'Sin descripción'}</div>
+                <div class="tema-actions">
+                    <div class="tema-meta">
+                        <span>${tema.carrera_nombre || tema.carrera || 'Sin carrera'}</span>
+                        <span>Cuatrimestre ${tema.cuatrimestre_numero || tema.cuatrimestre || 'N/A'}</span>
+                        <span>Parcial ${tema.parcial_numero || tema.parcial || 'N/A'}</span>
+                    </div>
+                    <button class="button button-outline ver-detalle">Ver más</button>
+                </div>
+            `;
+            
+            card.querySelector('.ver-detalle').addEventListener('click', (e) => {
+                e.stopPropagation();
+                showTemaDetails(tema);
+            });
+            
+            card.addEventListener('click', () => {
+                if (tema.url) {
+                    window.open(tema.url, '_blank');
+                }
+            });
+            
+            elements.temasContainer.appendChild(card);
+        });
+    }
+
+    // Filtrar temas
+    function filterTemas() {
+        const searchTerm = elements.searchInput.value.trim().toLowerCase();
+        
+        // Si no hay término de búsqueda, mostrar temas normales
+        if (searchTerm === '') {
+            if (state.selectedParcial) {
+                state.filteredTemas = [...state.temas];
+            } else {
+                // Si no hay parcial seleccionado, no hay nada que filtrar
+                state.filteredTemas = [];
             }
-        });
-        
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        const result = await response.json();
-        debug(`Resultado de verificación: ${JSON.stringify(result)}`);
-
-        if (result.esAdmin) {
-            elements.registerBookButton?.classList.remove('hidden-button');
         } else {
-            elements.registerBookButton?.classList.add('hidden-button');
-        }
-    } catch (error) {
-        console.error('Error al verificar permisos:', error);
-        elements.registerBookButton?.classList.add('hidden-button');
-    }
-}
-
-// Función para cargar libros por género
-async function cargarLibrosPorGenero(genero) {
-    try {
-        const url = genero === 'Todos' ? '/obtenerLibros' : `/obtenerLibrosPorGenero?genero=${encodeURIComponent(genero)}`;
-        const response = await fetch(url);
-        
-        if (!response.ok) {
-            throw new Error('Error al cargar libros');
+            // Si hay un término de búsqueda, realizar búsqueda global
+            performGlobalSearch(searchTerm);
+            return; // Salir ya que performGlobalSearch manejará la actualización
         }
         
-        const libros = await response.json();
-        mostrarLibros(libros);
-    } catch (error) {
-        console.error('Error:', error);
-        elements.librosContainer.innerHTML = `<p class="error-message">Error al cargar los libros: ${error.message}</p>`;
-    }
-}
-
-// Función para mostrar los libros en el contenedor
-function mostrarLibros(libros) {
-    if (libros.length === 0) {
-        elements.librosContainer.innerHTML = '<p class="no-books">No se encontraron libros en este género.</p>';
-        return;
+        updateResultsHeader();
+        renderTemas();
     }
 
-    elements.librosContainer.innerHTML = libros.map((libro, index) => `
-        <div class="libro-card" style="--order: ${index}">
-            <img src="${libro.imagen}" alt="${libro.nombre}" class="libro-imagen">
-            <div class="libro-info">
-                <h3 class="libro-titulo">${libro.nombre}</h3>
-                <p class="libro-autor">${libro.autor}</p>
-                <span class="libro-genero">${libro.genero}</span>
-                <p class="libro-descripcion">${libro.descripcion}</p>
-                <p class="libro-estado ${libro.estado === 'No_Disponible' ? 'no-disponible' : ''}">
-                    ${libro.estado === 'Disponible' ? 'Disponible' : 'No Disponible'}
-                </p>
-            </div>
-        </div>
-    `).join('');
-}
+    async function performGlobalSearch(searchTerm) {
+        if (state.isLoading) return;
+        state.isLoading = true;
+        
+        try {
+            showLoadingState('temasContainer', 'Buscando temas...');
+            
+            const response = await fetch(`/api/catalogo/buscar?q=${encodeURIComponent(searchTerm)}`);
+            if (!response.ok) throw new Error('Error en la búsqueda');
+            
+            const { results } = await response.json();
+            state.filteredTemas = results;
+            
+            // Actualizar UI
+            updateResultsHeader();
+            renderTemas();
+            
+            // Cambiar el título para reflejar la búsqueda
+            elements.resultsTitle.textContent = `Resultados para "${searchTerm}"`;
+            elements.resultsCount.textContent = results.length > 0 
+                ? `${results.length} ${results.length === 1 ? 'resultado' : 'resultados'} encontrados` 
+                : 'No se encontraron resultados';
+            
+        } catch (error) {
+            console.error('Error:', error);
+            showErrorState('temasContainer', 'Error al realizar la búsqueda', () => performGlobalSearch(searchTerm));
+        } finally {
+            state.isLoading = false;
+        }
+    }
 
-// Configurar event listeners
-function setupEventListeners() {
-    debug('Configurando event listeners');
-    
-    elements.toggleButton?.addEventListener('click', toggleCarrusel);
-    elements.prevBtn?.addEventListener('click', () => navigateCarrusel('prev'));
-    elements.nextBtn?.addEventListener('click', () => navigateCarrusel('next'));
-    elements.settingsButton?.addEventListener('click', () => redirectTo('settings.html'));
-    elements.registerBookButton?.addEventListener('click', () => redirectTo('reglibro.html'));
-    
-    // Event listeners para botones de género
-    elements.genreButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            // Remover clase active de todos los botones
-            elements.genreButtons.forEach(b => b.classList.remove('active'));
-            // Añadir clase active al botón clickeado
-            btn.classList.add('active');
-            // Cargar libros del género seleccionado
-            cargarLibrosPorGenero(btn.dataset.genero);
+    // Mostrar detalles del tema
+    function showTemaDetails(tema) {
+        elements.modalTemaTitle.textContent = tema.nombre;
+        elements.modalTemaCarrera.textContent = tema.carrera;
+        elements.modalTemaCuatrimestre.textContent = `Cuatrimestre ${tema.cuatrimestre}`;
+        elements.modalTemaParcial.textContent = `Parcial ${tema.parcial}`;
+        elements.modalTemaDescripcion.textContent = tema.descripcion;
+        elements.modalTemaLink.href = tema.url;
+        
+        elements.temaModal.style.display = 'flex';
+    }
+
+    function closeModal() {
+        elements.temaModal.style.display = 'none';
+    }
+
+    function handleOutsideModalClick(e) {
+        if (e.target === elements.temaModal) {
+            closeModal();
+        }
+    }
+
+    // Actualizar breadcrumb
+    function updateBreadcrumb() {
+        const breadcrumbItems = [
+            { text: 'Carreras', level: 'carreras' }
+        ];
+        
+        if (state.selectedCarrera) {
+            breadcrumbItems.push({ 
+                text: state.selectedCarrera.nombre, 
+                level: 'cuatrimestres' 
+            });
+        }
+        
+        if (state.selectedCuatrimestre) {
+            breadcrumbItems.push({ 
+                text: `Cuatrimestre ${state.selectedCuatrimestre.numero}`, 
+                level: 'parciales' 
+            });
+        }
+        
+        if (state.selectedParcial) {
+            breadcrumbItems.push({ 
+                text: `Parcial ${state.selectedParcial.numero}`, 
+                level: 'temas' 
+            });
+        }
+        
+        elements.breadcrumb.innerHTML = `
+            <ol>
+                ${breadcrumbItems.map((item, index) => `
+                    <li class="breadcrumb-item ${index === breadcrumbItems.length - 1 ? 'active' : ''}" 
+                        data-level="${item.level}">
+                        ${item.text}
+                    </li>
+                `).join('')}
+            </ol>
+        `;
+    }
+
+    function handleBreadcrumbClick(e) {
+        const breadcrumbItem = e.target.closest('.breadcrumb-item');
+        if (!breadcrumbItem || breadcrumbItem.classList.contains('active')) return;
+        
+        const level = breadcrumbItem.dataset.level;
+        navigateToLevel(level);
+    }
+
+    // Navegar a un nivel específico
+    function navigateToLevel(level) {
+        if (state.currentLevel === level || state.isLoading) return;
+        
+        switch(level) {
+            case 'carreras':
+                state.selectedCarrera = null;
+                state.selectedCuatrimestre = null;
+                state.selectedParcial = null;
+                state.temas = [];
+                state.filteredTemas = [];
+                loadCarreras();
+                break;
+                
+            case 'cuatrimestres':
+                state.selectedCuatrimestre = null;
+                state.selectedParcial = null;
+                state.temas = [];
+                state.filteredTemas = [];
+                loadCuatrimestres(state.selectedCarrera.id);
+                break;
+                
+            case 'parciales':
+                state.selectedParcial = null;
+                state.temas = [];
+                state.filteredTemas = [];
+                loadParciales();
+                break;
+                
+            case 'temas':
+                if (state.selectedParcial) {
+                    loadTemas();
+                }
+                break;
+        }
+    }
+
+    // Actualizar paneles de nivel
+    function updateLevelPanels() {
+        // Ocultar todos los paneles primero
+        document.querySelectorAll('.level-panel').forEach(panel => {
+            panel.style.display = 'none';
         });
-    });
-    
-    window.addEventListener('scroll', handleScroll);
-    window.addEventListener('resize', updateCarrusel);
-}
-
-// Inicialización
-function init() {
-    debug('Inicializando aplicación');
-    setupEventListeners();
-    checkAdminPermissions();
-    
-    // Iniciar rotación solo si el carrusel está visible
-    if (elements.carruselContainer && elements.carruselContainer.style.display !== 'none') {
-        startAutoRotation();
+        
+        // Mostrar solo el panel correspondiente al nivel actual
+        const currentPanel = document.querySelector(`.level-panel[data-level="${state.currentLevel}"]`);
+        if (currentPanel) {
+            currentPanel.style.display = 'block';
+        }
+        
+        // Mostrar siempre el panel de temas si hay temas cargados
+        if (state.temas.length > 0) {
+            document.querySelector('.level-panel[data-level="temas"]').style.display = 'block';
+        }
     }
-    
-    // Cargar todos los libros al inicio
-    cargarLibrosPorGenero('Todos');
-    // Marcar el botón "Todos" como activo
-    document.querySelector('.genre-btn[data-genero="Todos"]')?.classList.add('active');
-    
-    // Verificar permisos periódicamente
-    setInterval(checkAdminPermissions, 300000);
-}
 
-// Esperar a que el DOM esté completamente cargado
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-} else {
-    setTimeout(init, 0);
-}
+    // Actualizar encabezado de resultados
+    function updateResultsHeader() {
+        if (!state.selectedCarrera) {
+            elements.resultsTitle.textContent = 'Seleccione una carrera para comenzar';
+            elements.resultsCount.textContent = '';
+            return;
+        }
+        
+        let title = `Contenidos para ${state.selectedCarrera.nombre}`;
+        
+        if (state.selectedCuatrimestre) {
+            title += ` - Cuatrimestre ${state.selectedCuatrimestre.numero}`;
+        }
+        
+        if (state.selectedParcial) {
+            title += ` - Parcial ${state.selectedParcial.numero}`;
+        }
+        
+        elements.resultsTitle.textContent = title;
+        
+        if (state.filteredTemas.length > 0) {
+            elements.resultsCount.textContent = `${state.filteredTemas.length} ${state.filteredTemas.length === 1 ? 'tema' : 'temas'} encontrado${state.filteredTemas.length === 1 ? '' : 's'}`;
+        } else {
+            elements.resultsCount.textContent = '';
+        }
+    }
+
+    // Mostrar estados
+    function showLoadingState(containerId, message) {
+        const container = containerId === 'temasContainer' ? elements.temasContainer : elements[containerId];
+        container.innerHTML = `
+            <div class="loading-state">
+                <i class="bi bi-arrow-repeat"></i>
+                <p>${message}</p>
+            </div>
+        `;
+    }
+
+    function showErrorState(containerId, message, retryCallback) {
+        const container = containerId === 'temasContainer' ? elements.temasContainer : elements[containerId];
+        container.innerHTML = `
+            <div class="error-state">
+                <i class="bi bi-exclamation-triangle"></i>
+                <p>${message}</p>
+                ${retryCallback ? '<button class="button button-outline" id="retryButton">Reintentar</button>' : ''}
+            </div>
+        `;
+        
+        if (retryCallback) {
+            document.getElementById('retryButton').addEventListener('click', retryCallback);
+        }
+    }
+
+    function showEmptyState(containerId, message, hint = '') {
+        const container = containerId === 'temasContainer' ? elements.temasContainer : elements[containerId];
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="bi bi-book"></i>
+                <p>${message}</p>
+                ${hint ? `<p class="empty-hint">${hint}</p>` : ''}
+            </div>
+        `;
+    }
+});

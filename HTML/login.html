@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar Sesión | Biblioteca Digital</title>
+    <title>Iniciar Sesión</title>
     <link rel="stylesheet" href="/CSS/index.css">
     <link rel="icon" href="data:,">
 </head>
@@ -14,10 +14,10 @@
         <div class="corner-decoration corner-bottom-left"></div>
         <div class="corner-decoration corner-bottom-right"></div>
         
-        <a href="index.html" class="back-link">¿No tienes cuenta? Regístrate</a>
+        <a href="index.html" class="back-link">Regístrate</a>
         
         <h2>Iniciar Sesión</h2>
-        <p class="welcome-message">Bienvenido de vuelta a tu biblioteca</p>
+        <p class="welcome-message">Bienvenido</p>
 
         <form id="loginForm">
             <div class="input-group">
@@ -30,7 +30,48 @@
             <div id="mensajeError" class="error-message"></div>
 
             <button type="submit" id="loginButton">Ingresar</button>
+            
+            <div class="forgot-password-link">
+                <a href="#" id="forgotPasswordLink">¿Olvidaste tu contraseña?</a>
+            </div>
         </form>
+
+        <!-- Modal para recuperación de contraseña -->
+        <div id="passwordRecoveryModal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                
+                <!-- Paso 1: Solicitar email -->
+                <div id="recoveryStep1">
+                    <h3>Recuperar Contraseña</h3>
+                    <form id="recoveryForm">
+                        <div class="input-group">
+                            <input type="email" id="recoveryEmail" placeholder="Ingresa tu correo" required>
+                        </div>
+                        <div id="recoveryMessage" class="message"></div>
+                        <button type="submit" id="sendRecoveryButton">Enviar código</button>
+                    </form>
+                </div>
+                
+                <!-- Paso 2: Ingresar código y nueva contraseña -->
+                <div id="recoveryStep2" style="display: none;">
+                    <h3>Ingresa el código y nueva contraseña</h3>
+                    <form id="resetPasswordWithCodeForm">
+                        <div class="input-group">
+                            <input type="text" id="resetCode" placeholder="Código de 6 dígitos" required maxlength="6">
+                        </div>
+                        <div class="input-group">
+                            <input type="password" id="newPassword" placeholder="Nueva contraseña" required minlength="6">
+                        </div>
+                        <div class="input-group">
+                            <input type="password" id="confirmPassword" placeholder="Confirmar contraseña" required minlength="6">
+                        </div>
+                        <div id="passwordResetMessage" class="message"></div>
+                        <button type="submit" id="resetPasswordButton">Cambiar contraseña</button>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script src="/JS/login.js"></script>

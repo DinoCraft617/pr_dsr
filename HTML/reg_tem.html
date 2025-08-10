@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración de Contenido</title>
+    <link rel="stylesheet" href="/CSS/catalogo.css">
+    <link rel="stylesheet" href="/CSS/reg_tem.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-container">
+        <header class="admin-header">
+            <div class="header-content">
+                <h1><i class="fas fa-cogs"></i> Panel de Administración</h1>
+                <div class="user-actions">
+                    <a href="catalogo.html" class="btn-back">
+                        <i class="fas fa-arrow-left"></i> Volver al Catálogo
+                    </a>
+                    <button id="logout-btn" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <nav class="admin-tabs">
+            <button class="tab-btn active" data-tab="carreras">
+                <i class="fas fa-graduation-cap"></i> Carreras
+            </button>
+            <button class="tab-btn" data-tab="cuatrimestres">
+                <i class="fas fa-layer-group"></i> Cuatrimestres
+            </button>
+            <button class="tab-btn" data-tab="temas">
+                <i class="fas fa-book"></i> Temas
+            </button>
+        </nav>
+
+        <main class="admin-main">
+            <div id="message-container" class="message-container"></div>
+
+            <!-- Sección de Carreras -->
+            <div id="carreras" class="tab-content active">
+                <section class="form-section">
+                    <h2><i class="fas fa-plus-circle"></i> Registrar Nueva Carrera</h2>
+                    <form id="carrera-form" class="admin-form">
+                        <div class="form-group">
+                            <label for="carrera-nombre">Nombre de la Carrera:</label>
+                            <input type="text" id="carrera-nombre" name="nombre" required maxlength="150">
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-submit">
+                                <i class="fas fa-save"></i> Guardar Carrera
+                            </button>
+                            <button type="button" id="cancel-edit-carrera" class="btn-cancel" style="display: none;">
+                                <i class="fas fa-times"></i> Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="list-section">
+                    <h2><i class="fas fa-list"></i> Carreras Registradas</h2>
+                    <div id="carreras-list" class="card-grid"></div>
+                </section>
+            </div>
+
+            <!-- Sección de Cuatrimestres -->
+            <div id="cuatrimestres" class="tab-content">
+                <section class="form-section">
+                    <h2><i class="fas fa-plus-circle"></i> Registrar Nuevo Cuatrimestre</h2>
+                    <form id="cuatrimestre-form" class="admin-form">
+                        <div class="form-group">
+                            <label for="cuatrimestre-carrera">Carrera:</label>
+                            <select id="cuatrimestre-carrera" name="id_carrera" required>
+                                <option value="">Seleccione una carrera</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="cuatrimestre-numero">Número de Cuatrimestre:</label>
+                            <input type="number" id="cuatrimestre-numero" name="numero" min="1" max="11" required>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-submit">
+                                <i class="fas fa-save"></i> Guardar Cuatrimestre
+                            </button>
+                            <button type="button" id="cancel-edit-cuatrimestre" class="btn-cancel" style="display: none;">
+                                <i class="fas fa-times"></i> Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="list-section">
+                    <h2><i class="fas fa-list"></i> Cuatrimestres Registrados</h2>
+                    <div id="cuatrimestres-list" class="card-grid"></div>
+                </section>
+            </div>
+
+            <!-- Sección de Temas -->
+            <div id="temas" class="tab-content">
+                <section class="form-section">
+                    <h2><i class="fas fa-plus-circle"></i> Registrar Nuevo Tema</h2>
+                    <form id="tema-form" class="admin-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="tema-carrera">Carrera:</label>
+                                <select id="tema-carrera" name="id_carrera" required>
+                                    <option value="">Seleccione una carrera</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="tema-cuatrimestre">Cuatrimestre:</label>
+                                <select id="tema-cuatrimestre" name="id_cuatri" disabled required>
+                                    <option value="">Seleccione un cuatrimestre</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="tema-parcial">Parcial:</label>
+                                <select id="tema-parcial" name="id_par" required>
+                                    <option value="">Seleccione un parcial</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tema-materia">Materia:</label>
+                            <input type="text" id="tema-materia" name="materia" required maxlength="100">
+                        </div>
+                        <div class="form-group">
+                            <label for="tema-nombre">Nombre del Tema:</label>
+                            <input type="text" id="tema-nombre" name="nombre" required maxlength="100">
+                        </div>
+                        <div class="form-group">
+                            <label for="tema-descripcion">Descripción:</label>
+                            <textarea id="tema-descripcion" name="descripcion" rows="4" required maxlength="500"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="tema-url">URL del Material:</label>
+                            <input type="url" id="tema-url" name="url" required placeholder="https://onedrive.live.com/...">
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-submit">
+                                <i class="fas fa-save"></i> Registrar Tema
+                            </button>
+                            <button type="button" id="cancel-edit-tema" class="btn-cancel" style="display: none;">
+                                <i class="fas fa-times"></i> Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="list-section">
+                    <h2><i class="fas fa-list"></i> Temas Registrados</h2>
+                    <div class="filter-controls">
+                        <select id="filter-carrera">
+                            <option value="">Todas las carreras</option>
+                        </select>
+                        <button id="filter-btn" class="btn-filter">
+                            <i class="fas fa-filter"></i> Filtrar
+                        </button>
+                    </div>
+                    <div id="temas-list" class="card-grid"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="/JS/reg_tem.js"></script>
+</body>
+</html>

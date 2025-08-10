@@ -1,36 +1,49 @@
 document.addEventListener('DOMContentLoaded', () => {
     const verifyForm = document.getElementById('verifyForm');
     const verifyButton = document.getElementById('verifyButton');
-    const mensajeError = document.getElementById('mensajeError');
+    const codeInput = document.getElementById('code');
+    const errorElement = document.getElementById('errorMessage');
+    
+    // Verificar token temporal
     const tempToken = localStorage.getItem('tempToken');
-
-    // Verificar si hay token temporal
     if (!tempToken) {
-        mostrarError('No se encontró sesión de verificación. Serás redirigido...');
-        setTimeout(() => window.location.href = 'login.html', 3000);
+        showError('Sesión expirada. Redirigiendo al registro...');
+        setTimeout(() => window.location.href = 'register.html', 2000);
         return;
     }
 
-    // Función para verificar el código
-    const verificarCodigo = async (e) => {
-        if (e) e.preventDefault();
-        
-        const code = document.getElementById('code').value.trim();
+    // Función para mostrar errores
+    const showError = (message) => {
+        if (!errorElement) {
+            alert(message); // Fallback si no existe el elemento
+            return;
+        }
+        errorElement.textContent = message;
+        errorElement.style.display = 'block';
+        setTimeout(() => errorElement.style.display = 'none', 5000);
+    };
+
+    // Función de verificación
+    const verifyCode = async (e) => {
+        e.preventDefault();
+        const code = codeInput.value.trim();
         
         // Validación del código
-        if (!code || code.length !== 6 || !/^\d{6}$/.test(code)) {
-            mostrarError('Por favor ingrese un código de 6 dígitos');
+        if (!/^\d{6}$/.test(code)) {
+            showError('Por favor ingrese un código de 6 dígitos numéricos');
+            codeInput.focus();
             return;
         }
 
+        // Deshabilitar botón durante la verificación
+        verifyButton.disabled = true;
+        verifyButton.textContent = 'Verificando...';
+
         try {
-            const response = await fetch('https://localhost/verifyCode', {
+            const response = await fetch('https://localhost:3000/verify-registration', {
                 method: 'POST',
-                headers: { 
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${tempToken}`
-                },
-                body: JSON.stringify({ code })
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code, tempToken })
             });
 
             const data = await response.json();
@@ -39,43 +52,39 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(data.error || 'Error en la verificación');
             }
 
-            // Procesar respuesta exitosa
-            if (data.success) {
-                // 1. Limpiar el token temporal
-                localStorage.removeItem('tempToken');
-                
-                // 2. Guardar el nuevo token de acceso
-                localStorage.setItem('authToken', data.token);
-                
-                // 3. Guardar datos del usuario
-                localStorage.setItem('userData', JSON.stringify(data.user));
-                
-                // 4. Redirigir a la página principal (sin verificar rol)
-                window.location.href = 'catalogo.html';
-            }
+            // Éxito en verificación
+            localStorage.removeItem('tempToken');
+            
+            // Guardar token y datos del usuario
+            localStorage.setItem('authToken', data.token);
+            localStorage.setItem('user', JSON.stringify(data.user));
+            
+            // Redirigir a login
+            window.location.href = 'login.html';
+
         } catch (error) {
             console.error('Error en verificación:', error);
             
-            if (error.message.includes('Token inválido') || error.message.includes('expirado')) {
+            if (error.message.includes('expirado') || error.message.includes('inválido')) {
                 localStorage.removeItem('tempToken');
-                mostrarError('La sesión ha expirado. Serás redirigido...');
-                setTimeout(() => window.location.href = 'login.html', 3000);
+                showError('La sesión ha expirado. Serás redirigido...');
+                setTimeout(() => window.location.href = 'register.html', 2000);
             } else {
-                mostrarError(error.message || 'Error al verificar el código');
+                showError(error.message || 'Error al verificar el código. Intente nuevamente.');
             }
+        } finally {
+            // Restaurar botón
+            verifyButton.disabled = false;
+            verifyButton.textContent = 'Verificar';
         }
     };
 
-    // Manejadores de eventos
-    verifyForm.addEventListener('submit', verificarCodigo);
-    verifyButton.addEventListener('click', verificarCodigo);
-
-    // Función para mostrar mensajes de error
-    function mostrarError(mensaje) {
-        mensajeError.textContent = mensaje;
-        mensajeError.style.display = 'block';
-        setTimeout(() => {
-            mensajeError.style.display = 'none';
-        }, 5000);
-    }
+    // Event listeners
+    verifyForm.addEventListener('submit', verifyCode);
+    verifyButton.addEventListener('click', verifyCode);
+    
+    // Validar solo números
+    codeInput.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
+    });
 });

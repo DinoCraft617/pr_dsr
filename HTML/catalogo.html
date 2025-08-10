@@ -1,61 +1,96 @@
 <!DOCTYPE html>
 <html lang="es">
-    <head>
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Catálogo de Libros</title>
+    <title>Catálogo Académico</title>
     <link rel="stylesheet" href="/CSS/catalogo.css">
     <link rel="icon" href="data:,">
-    </head>
-    <body>
-        <div class="catalogo-container">
-            <h1>Catálogo de Libros</h1>
-            
-            <div class="button-container">
-                <button id="toggleCarrusel">Mostrar Carrusel</button>
-                <button id="settingsButton" class="styled-button">Configuración</button>
-            </div>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.0/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+    <div class="catalogo-container">
+        <!-- Header -->
+        <header class="catalog-header">
+            <h1>Catálogo Académico</h1>
+            <p class="welcome-message">Explora los contenidos por carrera, cuatrimestre y parcial</p>
+            <button id="adminButton" class="admin-button" style="display: none;">
+                <i class="bi bi-gear"></i> Panel de Administración
+            </button>
+        </header>
 
-            <!-- Nuevos botones de géneros -->
-            <div class="genre-buttons">
-                <button class="genre-btn" data-genero="Todos">Todos</button>
-                <button class="genre-btn" data-genero="Novela">Novela</button>
-                <button class="genre-btn" data-genero="Ciencia Ficción">Ciencia Ficción</button>
-                <button class="genre-btn" data-genero="Fantasía">Fantasía</button>
-                <button class="genre-btn" data-genero="Misterio">Misterio</button>
-                <button class="genre-btn" data-genero="Terror">Terror</button>
-                <button class="genre-btn" data-genero="Romance">Romance</button>
-            </div>
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb-nav" id="breadcrumb">
+            <ol>
+                <li class="breadcrumb-item active" data-level="carreras">Carreras</li>
+            </ol>
+        </nav>
 
-            <div class="carrusel-container" id="carruselContainer">
-                <div class="carrusel">
-                    <div class="carrusel-item">
-                        <img src="/CSS/Juegos.jpeg" alt="Juegos del Hambre">
-                    </div>
-                    <div class="carrusel-item">
-                        <img src="/CSS/harry.jpg" alt="Harry Potter y la Piedra Filosofal">
-                    </div>
-                    <div class="carrusel-item">
-                        <img src="/CSS/vuelta.jpg" alt="La Vuelta al Mundo en 80 Días">
+        <!-- Filtros -->
+        <div class="filters-container">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" id="searchInput" placeholder="Buscar temas...">
+            </div>
+            <button id="toggleFilters" class="button button-outline">
+                <i class="bi bi-funnel"></i> Filtros
+            </button>
+        </div>
+
+        <!-- Contenido principal -->
+        <main class="catalog-content">
+            <!-- Panel de navegación jerárquica -->
+            <aside class="navigation-sidebar" id="navigationSidebar">
+                <div class="level-panel active" data-level="carreras">
+                    <h2><i class="bi bi-mortarboard"></i> Carreras</h2>
+                    <div class="items-list" id="carrerasList"></div>
+                </div>
+                
+                <div class="level-panel" data-level="cuatrimestres">
+                    <h2><i class="bi bi-calendar3"></i> Cuatrimestres</h2>
+                    <div class="items-list" id="cuatrimestresList"></div>
+                </div>
+                
+                <div class="level-panel" data-level="parciales">
+                    <h2><i class="bi bi-journal-bookmark"></i> Parciales</h2>
+                    <div class="items-list" id="parcialesList"></div>
+                </div>
+            </aside>
+
+            <!-- Panel de resultados -->
+            <section class="results-panel">
+                <div class="results-header">
+                    <h2 id="resultsTitle">Seleccione una carrera para comenzar</h2>
+                    <div class="results-count" id="resultsCount"></div>
+                </div>
+                
+                <div class="temas-container" id="temasContainer">
+                    <div class="empty-state">
+                        <i class="bi bi-book"></i>
+                        <p>No hay temas para mostrar. Seleccione un parcial para ver los temas.</p>
                     </div>
                 </div>
-                <button class="carrusel-btn prev-btn">&#10094;</button>
-                <button class="carrusel-btn next-btn">&#10095;</button>
-            </div>
+            </section>
+        </main>
+    </div>
 
-            <!-- Contenedor para mostrar los libros filtrados -->
-            <div id="librosContainer" class="libros-container"></div>
-        </div>
-        <section id="scrollSection">
-            <h2>Descubre un mundo de historias</h2>
-            <p>Sumérgete en nuestro catálogo y encuentra tu próxima gran aventura.</p>
-            <div class="content">
-                <p>¿Te gustan las emociones fuertes? Explora nuestra colección de <strong>suspenso y thriller</strong>.</p>
-                <p>¿Prefieres viajar a mundos mágicos? Déjate llevar por nuestra selección de <strong>fantasía y ciencia ficción</strong>.</p>
-                <p>¿Buscas aprender algo nuevo? Descubre nuestros libros de <strong>no ficción y autoayuda</strong>.</p>
-                <p>Desliza hacia abajo para explorar nuestras recomendaciones y encontrar el libro perfecto para ti.</p>
+    <!-- Modal de detalles del tema -->
+    <div class="modal" id="temaModal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeModal">&times;</button>
+            <h2 id="modalTemaTitle"></h2>
+            <div class="tema-meta">
+                <span id="modalTemaCarrera"></span>
+                <span id="modalTemaCuatrimestre"></span>
+                <span id="modalTemaParcial"></span>
             </div>
-        </section>
+            <div class="tema-descripcion" id="modalTemaDescripcion"></div>
+            <a href="#" target="_blank" class="button button-primary" id="modalTemaLink">
+                <i class="bi bi-download"></i> Ver Documento
+            </a>
+        </div>
+    </div>
+
     <script src="/JS/catalogo.js"></script>
-    </body>
+</body>
 </html>

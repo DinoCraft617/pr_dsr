@@ -1,17 +1,12 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registro | Biblioteca Digital</title>
-    <!-- Enlaza tu archivo CSS -->
+    <title>Registro</title>
     <link rel="stylesheet" href="/CSS/index.css">
     <link rel="icon" href="data:,">
-    <!-- Fuentes adicionales -->
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&display=swap" rel="stylesheet">
 </head>
-
 <body>
     <div class="login-container">
         <!-- Decoraciones de esquina -->
@@ -21,7 +16,7 @@
         <div class="corner-decoration corner-bottom-right"></div>
         
         <!-- Enlace para regresar a la página de inicio de sesión -->
-        <a href="login.html" class="back-link">Volver al inicio de sesión</a>
+        <a href="login.html" class="back-link">Inicio de sesión</a>
         
         <h2>Regístrate</h2>
         <p class="welcome-message">Únete a nuestra comunidad de lectores</p>
@@ -41,9 +36,55 @@
                 <input type="password" id="confirmPassword" placeholder="Confirmar Contraseña" required>
             </div>
 
+            <!-- Checkbox de aceptación de privacidad -->
+            <div class="privacy-checkbox">
+                <input type="checkbox" id="acceptPrivacy" required>
+                <label for="acceptPrivacy">Acepto el <a href="#" id="showPrivacy">Aviso de Privacidad</a></label>
+            </div>
+
             <!-- Botón para registrar -->
             <button type="button" id="registerButton">Crear cuenta</button>
         </form>
+    </div>
+
+    <!-- Modal de Aviso de Privacidad -->
+    <div id="privacyModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Aviso de Privacidad</h2>
+            <div class="privacy-content">
+                <p><strong>1. Finalidades del Tratamiento de Datos Personales</strong><br>
+                Los datos personales que recabamos (nombre, correo electrónico, contraseña, dirección IP) serán utilizados para: crear y gestionar tu cuenta de usuario, proporcionar los servicios solicitados, cumplir con obligaciones legales, enviar comunicaciones relacionadas con el servicio y prevenir fraudes.</p>
+                
+                <p><strong>2. Datos Personales Recabados</strong><br>
+                Recabamos los siguientes datos personales: nombre completo, correo electrónico (encriptado), contraseña (hash bcrypt), dirección IP y tipo de dispositivo.</p>
+                
+                <p><strong>3. Transferencia de Datos</strong><br>
+                Tus datos personales no serán compartidos con terceros sin tu consentimiento, excepto cuando sea requerido por autoridades competentes (Art. 37 LFPDPPP) o con proveedores de servicios tecnológicos que requieran acceso a los datos para el funcionamiento de la plataforma (bajo acuerdos de confidencialidad, Art. 36 LFPDPPP).</p>
+                
+                <p><strong>4. Derechos ARCO</strong><br>
+                Tienes derecho a:<br>
+                - Acceder a tus datos personales.<br>
+                - Rectificarlos si son inexactos o incompletos.<br>
+                - Cancelarlos cuando consideres que no son necesarios para las finalidades señaladas.<br>
+                - Oponerte al tratamiento de los mismos para fines específicos.</p>
+                
+                <p><strong>5. Medidas de Seguridad</strong><br>
+                Implementamos medidas técnicas y administrativas para proteger tus datos personales, incluyendo:<br>
+                - Encriptación AES-256 para datos sensibles.<br>
+                - Uso de certificados SSL/TLS (HTTPS) en todas las comunicaciones.<br>
+                - Accesos restringidos al personal autorizado.</p>
+                
+                <p><strong>6. Cambios al Aviso de Privacidad</strong><br>
+                La empresa no está obligada a notificar sobre cualquier cambio en sus políticas.</p>
+                
+                <p><strong>7. Aceptación y Renuncia Expresa</strong><br>
+                Al aceptar este Aviso de Privacidad y proporcionar tus datos personales:<br>
+                - Consientes expresamente el tratamiento de tus datos conforme a los términos aquí descritos.<br>
+                - Renuncias irrevocablemente a iniciar acciones legales, demandas o reclamos (judiciales o administrativos) derivados del tratamiento de tus datos personales, siempre que dicho tratamiento se ajuste a lo establecido en este aviso y a la legislación aplicable (LFPDPPP y su Reglamento).</p>
+            </div>
+            <button id="acceptPrivacyBtn" class="accept-btn">Aceptar</button>
+        </div>
     </div>
 
     <script src="/JS/register.js"></script>
